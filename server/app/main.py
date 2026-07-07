@@ -1,22 +1,29 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from sqlmodel import SQLModel, create_engine
+from sqlmodel import SQLModel, create_engine, Session
 from contextlib import asynccontextmanager
 from pydantic import BaseModel
 
 
 from app.config import DATABASE_URL
 from app.models import Build, BuildPart
+from app.parser import parse_pcpp_markdown
 
 engine = create_engine(DATABASE_URL, echo=True)
 
+# Creates a startup handler that creates all SQLModel tables that haven't been created yet on startup
 @asynccontextmanager
+# Any code before "yield" runs at startup
 async def lifespan(app: FastAPI):
     SQLModel.metadata.create_all(engine)
     yield
 
+# Any code after "yield" runs after shutdown
+
+# Connects the startup handler
 app = FastAPI(lifespan=lifespan)
 
+# Allows the React frontend (running on a port) to make request on the backend (running on a different port)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -26,7 +33,56 @@ app.add_middleware(
 )
 
 class BuildRequest(BaseModel):
-    raw_txt: str
+    raw_text: str
+
+@app.post("/builds")
+def create_build(request: BuildRequest):
+    all_pc_parts = parse_pcpp_markdown(request.raw_text)
+    if len(all_pc_parts) == 0:
+        raise HTTPException(
+            status_code = 400,
+            detail = "No parts found"
+        )
+    
+    with Session(engine) as session:
+        build = Build(raw_text=request.raw_text)
+        session.add(build)
+        session.commit()
+        session.refresh(build)
+
+        saved_parts = []
+
+        for part_data in all_pc_parts:
+            part = BuildPart(build_id=build.id, **part_data)
+            session.add(part)
+            session.commit()
+            session.refresh(part)
+            saved_parts.append(part)
+        
+        parts_response = []
+        for p in saved_parts:
+            parts_response.append({
+                "id": p.id,
+                "type": p.type,
+                "name": p.name,
+                "sku": p.sku,
+                "product_url": p.product_url,
+                "new_price": p.new_price,
+                "merchant": p.merchant,
+            })
+
+        return {
+            "build_id": build.id,
+            "total_new_price": sum(p.new_price for p in saved_parts if p.new_price is not None),
+            "parts": parts_response
+        }
+
+
+
+
+    
+
+
 
 #@app.post("/builds")
 #def create_build(request: BuildRequest):

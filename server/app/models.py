@@ -15,7 +15,7 @@ class Build(SQLModel, table=True):
 # A BuildPart represents an actual PC part
 # Each BuildPart in this database consists of an id (which is it's own) and a build_id (which links the BuildPart to a Build)
 class BuildPart(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_ley = True)
+    id: int | None = Field(default=None, primary_key = True)
     build_id: int = Field(foreign_key="build.id")
     type: str
     name: str

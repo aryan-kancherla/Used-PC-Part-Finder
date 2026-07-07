@@ -8,8 +8,23 @@ function App() {
 
   const [text, setText] = useState("")
 
-  const handleSubmit = () => {
-    console.log("User entered this text:", text)
+  const handleSubmit = async () => {
+    try {
+      const response = await fetch("http://localhost:8000/builds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({ raw_text: text}),
+      });
+
+      if (response.ok == null) {
+        throw new Error("Failed to parse build")
+      }
+
+      const data = await response.json();
+      console.log("Build response:", data);
+    } catch(err) {
+      console.error("Error:", err);
+    }
   };
 
   return (
