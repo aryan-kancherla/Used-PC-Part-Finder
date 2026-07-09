@@ -12,7 +12,6 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
       const clipboardText = await navigator.clipboard.readText();
       onTextChange(clipboardText);
     } catch {
-      // Browser blocked clipboard access — user can paste manually
     }
   };
 
@@ -30,9 +29,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
         used market. Save up to 40% on GPUs, CPUs, and high-performance RAM.
       </p>
 
-      {/* macOS-style framed textarea */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden text-left focus-within:border-emerald-600 transition-colors">
-        {/* Window chrome */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
           <div className="flex gap-1.5">
             <div className="w-3 h-3 rounded-full bg-red-500/60"></div>
@@ -44,7 +41,6 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
           </div>
         </div>
 
-        {/* Textarea with paste/clear buttons overlaid */}
         <div className="relative">
           <textarea
             value={text}
@@ -54,7 +50,6 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
             className="w-full bg-transparent p-4 text-sm text-neutral-200 placeholder-neutral-600 font-mono resize-y focus:outline-none"
           />
 
-          {/* Buttons anchored to bottom-right of textarea */}
           <div className="absolute bottom-3 right-3 flex gap-2">
             <button
               onClick={handleClear}

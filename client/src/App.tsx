@@ -52,13 +52,13 @@ function App() {
             {build.parts.length} parts, total ${build.total_new_price.toFixed(2)}
           </p>
 
-          {/* Section labels above the two columns */}
+          {/* Labels above each column */}
           <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
             <div>● Current build (new)</div>
             <div>● Best used matches</div>
           </div>
 
-          {/* Two columns of independent cards */}
+          {/* Part Card Column (the left one) */}
           <div className="grid grid-cols-2 gap-6">
             <div className="flex flex-col gap-3">
               {build.parts.map((part) => (
@@ -66,6 +66,7 @@ function App() {
               ))}
             </div>
 
+          {/* Used Card Column (the right one) */}
             <div className="flex flex-col gap-3">
               {build.parts.map((part) => (
                 <UsedCard key={part.id} />
