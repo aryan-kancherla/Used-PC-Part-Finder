@@ -15,6 +15,7 @@ function App() {
   const [text, setText] = useState("")
   const [build, setBuild] = useState<BuildResponse | null>(null)
 
+  // Submit Button function (triggers FastAPI "builds" POST function)
   const handleSubmit = async () => {
     try {
       const response = await fetch("http://localhost:8000/builds", {
@@ -37,7 +38,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
-      {/* Header — full width, sits at page top-left */}
+      {/* Hardware Hub in the top left corner */}
       <header className="px-8 py-6">
         <h1
           onClick={() => setBuild(null)}
@@ -47,7 +48,7 @@ function App() {
         </h1>
       </header>
 
-      {/* Main content */}
+      {/* Main content div */}
       <div className="max-w-6xl mx-auto px-8">
         {build ? (
           <div>
@@ -58,6 +59,7 @@ function App() {
               ← New build
             </button>
 
+            {/* Summary Bar (lives above the two part card columns */}
             <SummaryBar newTotal={build.total_new_price} />
 
             {/* Section labels above the two columns */}
@@ -66,7 +68,7 @@ function App() {
               <div>● Best used matches</div>
             </div>
 
-            {/* Two columns of independent cards */}
+            {/* New Part Card Column (the left one) */}
             <div className="grid grid-cols-2 gap-6">
               <div className="flex flex-col gap-3">
                 {build.parts.map((part) => (
@@ -74,6 +76,7 @@ function App() {
                 ))}
               </div>
 
+            {/* Used Part Card Column (the right one) */}
               <div className="flex flex-col gap-3">
                 {build.parts.map((part) => (
                   <UsedCard key={part.id} />
