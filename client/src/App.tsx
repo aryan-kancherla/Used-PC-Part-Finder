@@ -36,54 +36,61 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white p-8">
-      {build ? (
-        <div className="max-w-6xl mx-auto">
-          <button
-            onClick={() => setBuild(null)}
-            className="text-neutral-400 hover:text-white text-sm mb-6"
-          >
-            ← New build
-          </button>
+    <div className="min-h-screen bg-neutral-950 text-white">
+      {/* Header — full width, sits at page top-left */}
+      <header className="px-8 py-6">
+        <h1
+          onClick={() => setBuild(null)}
+          className="text-emerald-500 text-xl font-semibold cursor-pointer inline-block hover:text-emerald-400 transition-colors"
+        >
+          Hardware Hub
+        </h1>
+      </header>
 
-          <SummaryBar newTotal={build.total_new_price}></SummaryBar>
-          <h1 className="text-2xl font-semibold mb-4">Your build</h1>
-          <p className="text-neutral-400 mb-6">
-            {build.parts.length} parts, total ${build.total_new_price.toFixed(2)}
-          </p>
+      {/* Main content */}
+      <div className="max-w-6xl mx-auto px-8">
+        {build ? (
+          <div>
+            <button
+              onClick={() => setBuild(null)}
+              className="text-neutral-400 hover:text-white text-sm mb-6"
+            >
+              ← New build
+            </button>
 
-          {/* Labels above each column */}
-          <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
-            <div>● Current build (new)</div>
-            <div>● Best used matches</div>
-          </div>
+            <SummaryBar newTotal={build.total_new_price} />
 
-          {/* Part Card Column (the left one) */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="flex flex-col gap-3">
-              {build.parts.map((part) => (
-                <PartCard key={part.id} part={part} />
-              ))}
+            {/* Section labels above the two columns */}
+            <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
+              <div>● Current build (new)</div>
+              <div>● Best used matches</div>
             </div>
 
-          {/* Used Card Column (the right one) */}
-            <div className="flex flex-col gap-3">
-              {build.parts.map((part) => (
-                <UsedCard key={part.id} />
-              ))}
+            {/* Two columns of independent cards */}
+            <div className="grid grid-cols-2 gap-6">
+              <div className="flex flex-col gap-3">
+                {build.parts.map((part) => (
+                  <PartCard key={part.id} part={part} />
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-3">
+                {build.parts.map((part) => (
+                  <UsedCard key={part.id} />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
+        ) : (
+          <div className="flex items-start justify-center pt-16 min-h-[calc(100vh-6rem)]">
             <PCPPInput
-            text={text}
-            onTextChange={setText}
-            onSubmit={handleSubmit}
-          />
-        </div>
-        
-      )}
+              text={text}
+              onTextChange={setText}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

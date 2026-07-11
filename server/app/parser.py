@@ -25,15 +25,23 @@ def parse_pcpp_markdown(text: str) -> list[dict]:
         if type_cell.startswith("*") or type_cell.startswith("**"):
             continue
 
+        name = ""
+        proudct_url = ""
+        sku = ""
+
         link_match = LINK_RE.search(cells[1])
-        if link_match == None:
-            continue
+        if link_match:
+            name = link_match.group(1).strip()
+            product_url = link_match.group(2).strip()
+            product_url_split = product_url.split("?")[0]
+            sku = product_url_split.split("/")[-1]
+        else:
+            name = cells[1].strip()
+            product_url = None
+            sku = None
 
-        name = link_match.group(1).strip()
-        product_url = link_match.group(2).strip()
 
-        product_url_split = product_url.split("?")[0]
-        sku = product_url_split.split("/")[-1]
+        
 
         price_match = PRICE_RE.search(cells[-1])
         new_price = None

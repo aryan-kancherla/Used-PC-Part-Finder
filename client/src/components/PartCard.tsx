@@ -13,12 +13,19 @@ export default function PartCard({ part }: PartCardProps) {
         </div>
         <div className="text-neutral-600 text-xs mb-2">NEW</div>
         
-          <a href={part.product_url ?? "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white font-medium hover:text-emerald-400 transition-colors block">
-          {part.name}
-        </a>
+        {part.product_url ? (
+  
+          <a href={part.product_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white font-medium hover:text-emerald-400 transition-colors block">
+            {part.name}
+          </a>
+        ) : (
+          <span className="text-white font-medium block">
+            {part.name}
+          </span>
+        )}
       </div>
 
       {part.new_price !== null && (

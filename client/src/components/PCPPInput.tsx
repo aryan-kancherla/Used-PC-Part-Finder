@@ -21,7 +21,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
 
   return (
     <div className="max-w-3xl mx-auto text-center">
-      <h1 className="text-4xl font-semibold mb-3 text-emerald-500 ">
+      <h1 className="text-4xl font-semibold mb-3">
         Optimize your build with used parts.
       </h1>
       <p className="text-neutral-400 mb-10 max-w-xl mx-auto">
