@@ -23,3 +23,26 @@ class BuildPart(SQLModel, table=True):
     product_url: str | None = None
     new_price: float | None = None
     merchant: str | None = None
+
+class CategoryPolicy(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    category: str  = Field(unique = True)
+    match_policy: str # exact, spec equivalent, tier equivalent
+    risk_level: str # low, med, high
+
+class TrustThreshold(SQLModel, table=True):
+    id: int | None = Field(default = None, primary_key = True)
+    category: str
+    signal: str
+    comparison: str
+    value: str
+    weight: int
+    is_filter: bool = False
+
+class RiskFactor(SQLModel, table=True):
+    id: int | None = Field(default = None, primary_key = True)
+    category: str
+    risk_description: str
+    seller_question: str | None = None
+
+
