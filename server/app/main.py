@@ -3,11 +3,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import SQLModel, create_engine, Session
 from contextlib import asynccontextmanager
 from pydantic import BaseModel
+from sqlmodel import select
 
 
 from app.config import DATABASE_URL
 from app.models import Build, BuildPart
 from app.parser import parse_pcpp_markdown
+from app.adapters import search_listings
+from app.schemas import UsedListing
+
 
 engine = create_engine(DATABASE_URL, echo=True)
 
@@ -76,6 +80,25 @@ def create_build(request: BuildRequest):
             "total_new_price": sum(p.new_price for p in saved_parts if p.new_price is not None),
             "parts": parts_response
         }
+    
+
+
+@app.get("/builds/{build_id}/parts/{part_id}/listings")
+def get_part_listings(build_id: int, part_id: int):
+    part_listings = []
+    with Session(engine) as session:
+
+        build_part = session.exec(select(BuildPart).where(BuildPart.id == part_id, BuildPart.build_id == build_id)).first()
+        if build_part == None or build_part.sku == None:
+            return part_listings
+        else:
+            part_listings = search_listings(query=build_part.name)
+        
+    
+    return part_listings
+        
+
+
 
 
 
