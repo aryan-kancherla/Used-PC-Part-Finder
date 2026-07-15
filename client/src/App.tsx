@@ -79,7 +79,7 @@ function App() {
             {/* Used Part Card Column (the right one) */}
               <div className="flex flex-col gap-3">
                 {build.parts.map((part) => (
-                  <UsedCard key={part.id} />
+                  <UsedCard key={part.id} buildId={build.build_id} partId={part.id} />
                 ))}
               </div>
             </div>

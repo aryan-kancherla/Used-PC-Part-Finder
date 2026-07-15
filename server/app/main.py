@@ -9,7 +9,7 @@ from sqlmodel import select
 from app.config import DATABASE_URL
 from app.models import Build, BuildPart
 from app.parser import parse_pcpp_markdown
-from app.adapters import search_listings
+from app.adapters.ebay import search_listings
 from app.schemas import UsedListing
 
 
@@ -92,7 +92,8 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return part_listings
         else:
-            part_listings = search_listings(query=build_part.name)
+            #part_listings = search_listings(query=build_part.name)
+            part_listings = search_listings(query="intel cpu")
         
     
     return part_listings
