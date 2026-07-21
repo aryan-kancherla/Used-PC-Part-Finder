@@ -66,20 +66,19 @@ def score_trust(listing: UsedListing, category: str) -> dict:
 
         return {"score": score, "badges": badges}
 
-def get_risk_factors(category: str) -> dict:
+def get_risk_factors(category: str) -> list:
     with Session(engine) as session:
         risk_factor_rows = session.exec(select(RiskFactor).where(RiskFactor.category==category)).all()
 
         risk_factor_list = []
         for risk_factor_object in risk_factor_rows:
             risk_factor_list.append({
-                "category": risk_factor_object.category,
                 "risk_description": risk_factor_object.risk_description,
                 "seller_question": risk_factor_object.seller_question
             })
 
         
-        return {"risk_factors": risk_factor_list}
+        return risk_factor_list
         
 
 
