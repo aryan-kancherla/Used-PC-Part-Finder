@@ -1,7 +1,8 @@
 from sqlmodel import Session, select, create_engine
 from app.config import DATABASE_URL
-from app.models import TrustThreshold, RiskFactor
+from app.models import TrustThreshold, RiskFactor, CategoryPolicy
 from app.schemas import UsedListing
+from rapidfuzz import fuzz
 
 engine = create_engine(DATABASE_URL)
 
@@ -54,10 +55,6 @@ def score_trust(listing: UsedListing, category: str) -> dict:
                     })
                 
                 total_weight = total_weight + t.weight
-                
-        
-
-        
 
         score = 0
         if total_weight > 0:
@@ -65,6 +62,8 @@ def score_trust(listing: UsedListing, category: str) -> dict:
         
 
         return {"score": score, "badges": badges}
+    
+
 
 def get_risk_factors(category: str) -> list:
     with Session(engine) as session:
@@ -88,3 +87,17 @@ def get_risk_factors(category: str) -> list:
     category: str
     risk_description: str
     seller_question: str | None = None"""
+
+def score_match_confidence(listing: UsedListing, part_name: str, category: str) -> dict:
+    with Session(engine) as session:
+        match_policy_row = session.exec(select(CategoryPolicy).where(CategoryPolicy.category == category))
+        match_policy = match_policy_row.match_policy
+        used_listing_name = listing.title
+
+
+    # 1. Look up match_policy for this category from category_policies
+    # 2. Normalize both the part name and the listing title
+    # 3. Compute a fuzzy similarity score
+    # 4. Map that score to a tier, taking match_policy into account
+    # 5. Return {"tier": ..., "similarity": ...}
+    return {}
