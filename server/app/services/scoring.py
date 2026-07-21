@@ -1,6 +1,6 @@
 from sqlmodel import Session, select, create_engine
 from app.config import DATABASE_URL
-from app.models import TrustThreshold
+from app.models import TrustThreshold, RiskFactor
 from app.schemas import UsedListing
 
 engine = create_engine(DATABASE_URL)
@@ -65,3 +65,27 @@ def score_trust(listing: UsedListing, category: str) -> dict:
         
 
         return {"score": score, "badges": badges}
+
+def get_risk_factors(category: str) -> dict:
+    with Session(engine) as session:
+        risk_factor_rows = session.exec(select(RiskFactor).where(RiskFactor.category==category)).all()
+
+        risk_factor_list = []
+        for risk_factor_object in risk_factor_rows:
+            risk_factor_list.append({
+                "category": risk_factor_object.category,
+                "risk_description": risk_factor_object.risk_description,
+                "seller_question": risk_factor_object.seller_question
+            })
+
+        
+        return {"risk_factors": risk_factor_list}
+        
+
+
+        
+
+"""id: int | None = Field(default = None, primary_key = True)
+    category: str
+    risk_description: str
+    seller_question: str | None = None"""
