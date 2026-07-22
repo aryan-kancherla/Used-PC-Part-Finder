@@ -11,7 +11,8 @@ from app.models import Build, BuildPart
 from app.parser import parse_pcpp_markdown
 from app.adapters.ebay import search_listings
 from app.schemas import UsedListing
-
+from app.services.matching import classify_matches 
+from app.services.scoring import get_risk_factors, score_trust
 
 engine = create_engine(DATABASE_URL, echo=True)
 
@@ -92,10 +93,25 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return part_listings
         else:
-            #part_listings = search_listings(query=build_part.name)
-            part_listings = search_listings(query="intel cpu")
+            part_listings = search_listings(query=build_part.name)
+            #part_listings = search_listings(query="intel cpu")
         
+        classifications = classify_matches(build_part.name, build_part.type, part_listings)
+
+        risks = get_risk_factors(build_part.type)
+
+        enriched = []
+        for i, listing in enumerate(part_listings):
+            trust = score_trust(listing, build_part.type)
+            enriched.append({
+                "listing": listing,
+                "trust": trust,
+                "tier": classifications[i]["tier"],
+            })
+
+        return {"listings": enriched, "risk_factors": risks}
         
+
         
     
     return part_listings
