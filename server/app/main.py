@@ -93,7 +93,7 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return part_listings
         else:
-            part_listings = search_listings(query=build_part.name)
+             part_listings = search_listings(query=build_part.name)
             #part_listings = search_listings(query="intel cpu")
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
