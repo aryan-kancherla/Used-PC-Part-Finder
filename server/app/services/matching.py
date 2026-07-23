@@ -4,7 +4,7 @@ import json
 
 from app.config import GROQ_API_KEY, GROQ_MODEL, DATABASE_URL
 from app.models import CategoryPolicy
-from app.schemas import UsedListing
+from app.schemas import UsedListing, MatchResult
 
 engine = create_engine(DATABASE_URL)
 
@@ -41,7 +41,7 @@ candidate, in the order given:
 Keep each "reason" under 10 words."""
 
 
-def classify_matches(part_name: str, category: str, listings: list[UsedListing]) -> list[dict]:
+def classify_matches(part_name: str, category: str, listings: list[UsedListing]) -> list[MatchResult]:
     if not listings:
         return []
 
@@ -65,8 +65,9 @@ Match policy: {match_policy}
 Candidates:
 {candidate_lines}"""
     
-    fallback = [{"i": i, "tier": "no_match", "reason": "classification unavailable"}
-                for i in range(1, len(listings) + 1)]
+    fallback = []
+    for _ in listings:
+        fallback.append(MatchResult(tier="no_match", reason="classification unavailable"))
 
 
     try:
@@ -92,7 +93,17 @@ Candidates:
         if not isinstance(classifications, list) or len(classifications) != len(listings):
             return fallback
 
-        return classifications
+        classifications.sort(key=lambda c: c["i"])
+
+        match_result_list = []
+
+        for c in classifications:
+            match_result_list.append(MatchResult(
+                tier=c["tier"],
+                reason=c.get("reason", "")
+            ))
+        return match_result_list
+
 
     except Exception as e:
         print(f"Match classification failed: {e}")

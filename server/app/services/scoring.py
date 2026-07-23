@@ -1,12 +1,12 @@
 from sqlmodel import Session, select, create_engine
 from app.config import DATABASE_URL
 from app.models import TrustThreshold, RiskFactor, CategoryPolicy
-from app.schemas import UsedListing
+from app.schemas import UsedListing, TrustBadge, TrustResult, RiskFactorOut
 from rapidfuzz import fuzz
 
 engine = create_engine(DATABASE_URL)
 
-def score_trust(listing: UsedListing, category: str) -> dict:
+def score_trust(listing: UsedListing, category: str) -> TrustResult:
     with Session(engine) as session:
         thresholds = session.exec(select(TrustThreshold).where(TrustThreshold.category == category, TrustThreshold.is_filter == False)).all()
 
@@ -36,24 +36,24 @@ def score_trust(listing: UsedListing, category: str) -> dict:
                     if float(listing_signal_value) >= float(threshold_value):
                         earned_weight = earned_weight + t.weight
                         passed = True
-                    badges.append({
-                        "signal": signal,
-                        "passed": passed,
-                        "threshold": float(threshold_value),
-                        "actual": float(listing_signal_value)
-                    })
+                    badges.append(TrustBadge(
+                        signal = signal,
+                        passed=passed,
+                        threshold=float(threshold_value),
+                        actual=float(listing_signal_value)
+                    ))
                 elif comparison_operator == "==":
                     expected = threshold_value == "true"
                     if listing_signal_value == expected:
                         earned_weight = earned_weight + t.weight
                         passed = True
-                    badges.append({
-                        "signal": signal,
-                        "passed": passed,
-                        "threshold": expected,
-                        "actual": listing_signal_value
-                    })
-                
+                    badges.append(TrustBadge(
+                        signal = signal,
+                        passed=passed,
+                        threshold=expected,
+                        actual=listing_signal_value
+                    ))
+        
                 total_weight = total_weight + t.weight
 
         score = 0
@@ -61,21 +61,21 @@ def score_trust(listing: UsedListing, category: str) -> dict:
             score = earned_weight / total_weight
         
 
-        return {"score": score, "badges": badges}
+        return TrustResult(score=score, badges=badges)
     
 
 
-def get_risk_factors(category: str) -> list:
+def get_risk_factors(category: str) -> list[RiskFactorOut]:
     with Session(engine) as session:
         risk_factor_rows = session.exec(select(RiskFactor).where(RiskFactor.category==category)).all()
 
         risk_factor_list = []
         for risk_factor_object in risk_factor_rows:
-            risk_factor_list.append({
-                "risk_description": risk_factor_object.risk_description,
-                "seller_question": risk_factor_object.seller_question
-            })
-
+            risk_factor_list.append(RiskFactorOut(
+                risk_description=risk_factor_object.risk_description,
+                seller_question=risk_factor_object.seller_question
+            ))
+           
         
         return risk_factor_list
         
@@ -88,7 +88,7 @@ def get_risk_factors(category: str) -> list:
     risk_description: str
     seller_question: str | None = None"""
 
-def score_match_confidence(listing: UsedListing, part_name: str, category: str) -> dict:
+"""def score_match_confidence(listing: UsedListing, part_name: str, category: str) -> dict:
     with Session(engine) as session:
         match_policy_row = session.exec(select(CategoryPolicy).where(CategoryPolicy.category == category))
         match_policy = match_policy_row.match_policy
@@ -101,3 +101,4 @@ def score_match_confidence(listing: UsedListing, part_name: str, category: str) 
     # 4. Map that score to a tier, taking match_policy into account
     # 5. Return {"tier": ..., "similarity": ...}
     return {}
+"""

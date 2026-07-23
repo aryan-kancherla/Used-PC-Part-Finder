@@ -14,3 +14,31 @@ class UsedListing(BaseModel):
     seller_sales_count: int | None = None
     has_return_policy: bool | None = None
     seller_account_age_years: float | None = None
+
+class TrustBadge(BaseModel):
+    signal: str
+    passed: bool
+    thresold: float | bool
+    actual: float
+
+class TrustResult(BaseModel):
+    score: float
+    badges: list[TrustBadge]
+
+class RiskFactorOut(BaseModel):
+    risk_description: str
+    seller_question: str | None = None
+
+class MatchResult(BaseModel):  # this is the LLM naming match thing to see if the used pc part name retrieved from ebay is the same as the new pc part name inputted by the user
+    tier: str
+    reason: str
+
+class ScoredListing(BaseModel):
+    listing: UsedListing
+    trust: TrustResult
+    match: MatchResult
+
+class PartListingsResponse(BaseModel):
+    listings: list[ScoredListing]
+    risk_factors: list[RiskFactorOut]
+

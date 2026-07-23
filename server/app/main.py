@@ -10,7 +10,7 @@ from app.config import DATABASE_URL
 from app.models import Build, BuildPart
 from app.parser import parse_pcpp_markdown
 from app.adapters.ebay import search_listings
-from app.schemas import UsedListing
+from app.schemas import UsedListing, TrustResult, MatchResult, ScoredListing, PartListingsResponse
 from app.services.matching import classify_matches 
 from app.services.scoring import get_risk_factors, score_trust
 
@@ -83,6 +83,7 @@ def create_build(request: BuildRequest):
         }
     
 
+TIER_RANK = {"exact": 1, "spec_equivalent": 2} # Tier 1 -> exact match   Tier 2 -> spec_equivalent 
 
 @app.get("/builds/{build_id}/parts/{part_id}/listings")
 def get_part_listings(build_id: int, part_id: int):
@@ -93,23 +94,33 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return part_listings
         else:
-             part_listings = search_listings(query=build_part.name)
-            #part_listings = search_listings(query="intel cpu")
+            #part_listings = search_listings(query=build_part.name)
+            part_listings = search_listings(query="amd cpu")
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
 
         risks = get_risk_factors(build_part.type)
 
-        enriched = []
+        score_listings_list = []
         for i, listing in enumerate(part_listings):
-            trust = score_trust(listing, build_part.type)
-            enriched.append({
-                "listing": listing,
-                "trust": trust,
-                "tier": classifications[i]["tier"],
-            })
+            if classifications[i].tier == "no_match":
+                continue
+            else:
+                trust = score_trust(listing, build_part.type)
+                score_listings_list.append(ScoredListing(
+                    listing=listing,
+                    trust=trust,
+                    tier=classifications[i]["tier"],
+                ))
 
-        return {"listings": enriched, "risk_factors": risks}
+        # Lambda functions that sorts the ScoredListings by the tier rank (exact vs spec equivalent) first, then the trust score, then the listing price
+        score_listings_list.sort(key=lambda s: ( 
+            TIER_RANK[s.match.tier], # 1 for exact, 2 for spec equivalent 
+            -s.trust.score, # highest score
+            s.listing.price, # price
+        ))
+
+        return PartListingsResponse(listings=score_listings_list, risk_factors=risks)
         
 
         

@@ -44,6 +44,7 @@ def _get_access_token() -> str:
         }
 
     # Send the POST request to eBay and store what comes back
+    try:
         response = httpx.post(url, headers=headers, data=body)
         response.raise_for_status()
 
@@ -60,72 +61,63 @@ def _get_access_token() -> str:
         _cached_token = data["access_token"]
         _token_expires_at = time.time() + data["expires_in"] - 60 # 60 is a buffer
 
-    return _cached_token
+        return _cached_token
+
+    except Exception as e:
+        print(f"eBay token fetch failed: {e}")
+        raise
 
 
 def search_listings(query: str, limit: int = 10) -> list[UsedListing]:
-    access_token = _get_access_token()
+    try:
 
-    url = f"{EBAY_BASE_URL}/buy/browse/v1/item_summary/search"
+        access_token = _get_access_token()
 
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
-    }
+        url = f"{EBAY_BASE_URL}/buy/browse/v1/item_summary/search"
 
-    params = {
-        "q": query,
-        "filter": "conditionIds:{2000|2500|2990|3000|4000}",
-        # 2000 = Certified Refurbished (like new, seller-refurbished)
-        # 2500 = Seller refurbished
-        # 2990 = Excellent (used)
-        # 3000 = Used
-        # 4000 = Very Good
+        headers = {
+            "Authorization": f"Bearer {access_token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
+        }
 
-        "limit": limit,
-    }
+        params = {
+            "q": query,
+            "filter": "conditionIds:{2000|2500|2990|3000|4000}",
+            # 2000 = Certified Refurbished (like new, seller-refurbished)
+            # 2500 = Seller refurbished
+            # 2990 = Excellent (used)
+            # 3000 = Used
+            # 4000 = Very Good
 
-    response = httpx.get(url=url, headers=headers, params=params)
-    response.raise_for_status()
+            "limit": limit,
+        }
 
-    data = response.json()
+        response = httpx.get(url=url, headers=headers, params=params)
+        response.raise_for_status()
 
+        data = response.json()
 
+        listings = []
+        for item in data.get("itemSummaries", []):
+            ul = UsedListing (
+                title = item["title"],
+                price = float(item["price"]["value"]),
+                condition = item.get("condition", "Unknown"),
+                item_url = item["itemWebUrl"],
+                source = "ebay", #item["listingMarketplaceId"],
 
+                #seller_feedback_percent = 
+                seller_sales_count = item.get("seller", {}).get("feedbackScore"),
+                #has_return_policy =
+                #seller_account_age_years = 
 
-    """
-    For reference: 
-    class UsedListing(BaseModel):
-    title: str
-    price: float
-    condition: str
-    item_url: str
-    source: str
+            )
 
-    seller_feedback_percent: float | None = None
-    seller_sales_count: int | None = None
-    has_return_policy: bool | None = None
-    seller_account_age_years: float | None = None
+            listings.append(ul)
     
-    """
-    listings = []
-    for item in data["itemSummaries"]:
-        ul = UsedListing (
-            title = item["title"],
-            price = float(item["price"]["value"]),
-            condition = item.get("condition", "Unknown"),
-            item_url = item["itemWebUrl"],
-            source = "ebay", #item["listingMarketplaceId"],
-
-            #seller_feedback_percent = 
-            seller_sales_count = item.get("seller", {}).get("feedbackScore"),
-            #has_return_policy =
-            #seller_account_age_years = 
-
-        )
-
-        listings.append(ul)
-    
-    return listings
+        return listings
+    except Exception as e:
+        print(f"eBay search failed for '{query}': {e}")
+        return []
 
 
