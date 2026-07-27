@@ -95,10 +95,15 @@ def get_part_listings(build_id: int, part_id: int):
             return part_listings
         else:
             #part_listings = search_listings(query=build_part.name)
-            part_listings = search_listings(query="amd cpu")
+            part_listings = search_listings(query="Radeon RX 9060 XT")
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
-
+        # --- DEBUG ---
+        print(f"\n--- {build_part.name} ({build_part.type}) ---")
+        print(f"Got {len(part_listings)} listings from eBay")
+        for i, c in enumerate(classifications):
+            print(f"  {c.tier}: {part_listings[i].title[:60]}")
+        # --- END DEBUG ---
         risks = get_risk_factors(build_part.type)
 
         score_listings_list = []
