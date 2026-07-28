@@ -1,12 +1,10 @@
-import { useState } from 'react'
+import { useState , useCallback} from 'react'
 import type {BuildResponse} from "./types";
 import PartCard from "./components/PartCard";
 import UsedCard from "./components/UsedCard";
 import SummaryBar from "./components/SummaryBar";
 import PCPPInput from "./components/PCPPInput";
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+
 import './App.css'
 
 function App() {
@@ -14,8 +12,9 @@ function App() {
   // for this code, "text" is a variable and setText is a function to set the value of "text"
   const [text, setText] = useState("")
   const [build, setBuild] = useState<BuildResponse | null>(null)
+  const [usedPrices, setUsedPrices] = useState<Record<number, number>>({})
+  
 
-  // Submit Button function (triggers FastAPI "builds" POST function)
   const handleSubmit = async () => {
     try {
       const response = await fetch("http://localhost:8000/builds", {
@@ -30,15 +29,25 @@ function App() {
 
       const data = await response.json();
       setBuild(data)
+      setUsedPrices({})  // reset collected used prices when a new build is submitted
       console.log("Build response:", data);
     } catch(err) {
       console.error("Error:", err);
     }
   };
 
+  // Called by each UsedCard when it finds its best price - stores it keyed by part id
+  const handleUsedPrice = useCallback((partId: number, price: number) => {
+  setUsedPrices((prev) => ({ ...prev, [partId]: price }))
+}, [])
+
+  // Sum up all the reported used prices for the summary bar
+  const usedTotal = Object.values(usedPrices).reduce((sum, p) => sum + p, 0)
+  const hasUsedPrices = Object.keys(usedPrices).length > 0
+
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
-      {/* Hardware Hub in the top left corner */}
+      {/* Header — full width, sits at page top-left */}
       <header className="px-8 py-6">
         <h1
           onClick={() => setBuild(null)}
@@ -48,7 +57,7 @@ function App() {
         </h1>
       </header>
 
-      {/* Main content div */}
+      {/* Main content */}
       <div className="max-w-6xl mx-auto px-8">
         {build ? (
           <div>
@@ -59,8 +68,10 @@ function App() {
               ← New build
             </button>
 
-            {/* Summary Bar (lives above the two part card columns */}
-            <SummaryBar newTotal={build.total_new_price} />
+            <SummaryBar
+              newTotal={build.total_new_price}
+              usedTotal={hasUsedPrices ? usedTotal : null}
+            />
 
             {/* Section labels above the two columns */}
             <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
@@ -68,7 +79,7 @@ function App() {
               <div>● Best used matches</div>
             </div>
 
-            {/* New Part Card Column (the left one) */}
+            {/* Two columns of independent cards */}
             <div className="grid grid-cols-2 gap-6">
               <div className="flex flex-col gap-3">
                 {build.parts.map((part) => (
@@ -76,10 +87,15 @@ function App() {
                 ))}
               </div>
 
-            {/* Used Part Card Column (the right one) */}
               <div className="flex flex-col gap-3">
                 {build.parts.map((part) => (
-                  <UsedCard key={part.id} buildId={build.build_id} partId={part.id} />
+                  <UsedCard
+                    key={part.id}
+                    buildId={build.build_id}
+                    partId={part.id}
+                    newPrice={part.new_price}
+                    onBestPrice={handleUsedPrice}
+                  />
                 ))}
               </div>
             </div>
