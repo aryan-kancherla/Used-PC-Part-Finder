@@ -83,7 +83,7 @@ def create_build(request: BuildRequest):
         }
     
 
-TIER_RANK = {"exact": 1, "spec_equivalent": 2} # Tier 1 -> exact match   Tier 2 -> spec_equivalent 
+TIER_RANK = {"exact": 1, "spec_equivalent": 2, "no_match": 3} # Tier 1 -> exact match   Tier 2 -> spec_equivalent 
 
 @app.get("/builds/{build_id}/parts/{part_id}/listings")
 def get_part_listings(build_id: int, part_id: int):
@@ -92,31 +92,30 @@ def get_part_listings(build_id: int, part_id: int):
 
         build_part = session.exec(select(BuildPart).where(BuildPart.id == part_id, BuildPart.build_id == build_id)).first()
         if build_part == None or build_part.sku == None:
-            return part_listings
+            return PartListingsResponse(listings=[], risk_factors=[])
         else:
             #part_listings = search_listings(query=build_part.name)
-            part_listings = search_listings(query="Radeon RX 9060 XT")
+            part_listings = search_listings(query="intel cpu")
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
         # --- DEBUG ---
-        print(f"\n--- {build_part.name} ({build_part.type}) ---")
-        print(f"Got {len(part_listings)} listings from eBay")
-        for i, c in enumerate(classifications):
-            print(f"  {c.tier}: {part_listings[i].title[:60]}")
+        #print(f"\n--- {build_part.name} ({build_part.type}) ---")
+        #print(f"Got {len(part_listings)} listings from eBay")
+        #for i, c in enumerate(classifications):
+        #    print(f"  {c.tier}: {part_listings[i].title[:60]}")
         # --- END DEBUG ---
         risks = get_risk_factors(build_part.type)
 
         score_listings_list = []
         for i, listing in enumerate(part_listings):
-            if classifications[i].tier == "no_match":
-                continue
-            else:
-                trust = score_trust(listing, build_part.type)
-                score_listings_list.append(ScoredListing(
-                    listing=listing,
-                    trust=trust,
-                    tier=classifications[i]["tier"],
-                ))
+            #if classifications[i].tier == "no_match":
+            #else:
+            trust = score_trust(listing, build_part.type)
+            score_listings_list.append(ScoredListing(
+                listing=listing,
+                trust=trust,
+                match=classifications[i],
+            ))
 
         # Lambda functions that sorts the ScoredListings by the tier rank (exact vs spec equivalent) first, then the trust score, then the listing price
         score_listings_list.sort(key=lambda s: ( 
@@ -125,12 +124,14 @@ def get_part_listings(build_id: int, part_id: int):
             s.listing.price, # price
         ))
 
+            
+
         return PartListingsResponse(listings=score_listings_list, risk_factors=risks)
         
 
         
     
-    return part_listings
+    #return part_listings
         
 
 

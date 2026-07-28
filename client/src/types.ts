@@ -26,3 +26,38 @@ export interface UsedListing {
     seller_account_age_years: number | null;
 }
 
+export interface TrustBadge {
+    signal: string;
+    passed: boolean;
+    threshold: number | boolean;
+    actual: number | boolean
+}
+
+export interface TrustResult {
+    score: number;
+    badges: TrustBadge[]
+}
+
+export interface MatchResult {
+    tier: string;
+    reason: string;
+}
+
+export interface ScoredListing {
+    listing: UsedListing;
+    trust: TrustResult;
+    match: MatchResult;
+}
+
+export interface RiskFactorOut {
+    risk_description: string;
+    seller_question: string | null;
+}
+
+export interface PartListingsResponse {
+    listings: ScoredListing[];
+    risk_factors: RiskFactorOut[];
+}
+
+
+

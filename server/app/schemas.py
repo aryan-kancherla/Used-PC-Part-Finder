@@ -18,7 +18,7 @@ class UsedListing(BaseModel):
 class TrustBadge(BaseModel):
     signal: str
     passed: bool
-    thresold: float | bool
+    threshold: float | bool
     actual: float
 
 class TrustResult(BaseModel):
