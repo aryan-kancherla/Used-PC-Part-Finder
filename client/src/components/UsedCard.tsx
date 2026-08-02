@@ -37,21 +37,32 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
 
   // Fetch this part's scored listings when the card mounts
   useEffect(() => {
+    let active = true;
+
     const fetchListings = async () => {
       try {
         const response = await fetch(
           `http://localhost:8000/builds/${buildId}/parts/${partId}/listings`
         );
         const result = await response.json();
-        setData(result);
-        setLoading(false);
+        if (active == true) {
+          setData(result);
+          setLoading(false);
+        }
+        
       } catch (err) {
         console.error(err);
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     fetchListings();
+
+    return () => {
+      active = false;
+    };
   }, [buildId, partId]);
 
   // Report the best used price up to the parent once data arrives

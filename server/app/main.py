@@ -94,11 +94,13 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return PartListingsResponse(listings=[], risk_factors=[])
         else:
-            #part_listings = search_listings(query=build_part.name)
-            part_listings = search_listings(query="intel cpu")
+            part_listings = search_listings(query=build_part.name)
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
-        # --- DEBUG ---
+        print(f"\n=== {build_part.name} ({build_part.type}) ===")
+        print(f"eBay returned {len(part_listings)} raw listings")
+        for i, l in enumerate(part_listings):
+            print(f"  [{classifications[i].tier}] {classifications[i].reason} | {l.title[:45]}")        # --- DEBUG ---
         #print(f"\n--- {build_part.name} ({build_part.type}) ---")
         #print(f"Got {len(part_listings)} listings from eBay")
         #for i, c in enumerate(classifications):
@@ -108,8 +110,8 @@ def get_part_listings(build_id: int, part_id: int):
 
         score_listings_list = []
         for i, listing in enumerate(part_listings):
-            #if classifications[i].tier == "no_match":
-            #    continue
+            if classifications[i].tier == "no_match":
+                continue
             
             trust = score_trust(listing, build_part.type)
             score_listings_list.append(ScoredListing(

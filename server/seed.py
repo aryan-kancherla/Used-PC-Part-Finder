@@ -1,4 +1,4 @@
-from sqlmodel import Session, create_engine, delete
+from sqlmodel import Session, select, create_engine, delete
 from app.config import DATABASE_URL
 from app.models import CategoryPolicy, TrustThreshold, RiskFactor
 
@@ -111,10 +111,12 @@ RISKS = [
 
 def seed():
     with Session(engine) as session:
-        session.exec(delete(CategoryPolicy))
-        session.exec(delete(TrustThreshold))
-        session.exec(delete(RiskFactor))
-        session.commit()
+        existing = session.exec(select(CategoryPolicy)).first()
+
+        if existing:
+            print("Polocies already seeded, so skipping.")
+            return
+
 
         for cat in CATEGORIES:
             session.add(CategoryPolicy(**cat))
