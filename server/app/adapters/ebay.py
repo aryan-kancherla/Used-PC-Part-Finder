@@ -3,6 +3,7 @@ import base64
 import time
 from app.config import EBAY_CLIENT_ID, EBAY_CERT_ID, EBAY_BASE_URL
 from app.schemas import UsedListing
+from app.cache import cache_get, cache_set
 
 # Created as global variables of ebay.py so that they are essentially "cached"
 # Every part will have an API call to ebay, but they can all share the same toke to save compute time
@@ -68,9 +69,22 @@ def _get_access_token() -> str:
         raise
 
 
-def search_listings(query: str, limit: int = 10) -> list[UsedListing]:
+def search_listings(query: str, product_id: str | None = None, limit: int = 10) -> list[UsedListing]:
+
+    #build_part_sku is passed in as the product_id
+    cache_hit_or_miss = True 
+    #^^^ True -> cache hit, False -> cache miss
     try:
 
+        if product_id != None:
+            key = f"ebay:{product_id}"
+
+            redis_get = cache_get(key=key)
+            if redis_get != None:
+                return [UsedListing(**item) for item in redis_get]
+                # create a UsedListing using the data from redis_get and return that
+            else:
+                cache_hit_or_miss = False   
         access_token = _get_access_token()
 
         url = f"{EBAY_BASE_URL}/buy/browse/v1/item_summary/search"
@@ -100,21 +114,26 @@ def search_listings(query: str, limit: int = 10) -> list[UsedListing]:
 
         listings = []
         for item in data.get("itemSummaries", []):
+            seller = item.get("seller", {})
+            feedback = seller.get("feedbackPercentage")
             ul = UsedListing (
                 title = item["title"],
                 price = float(item["price"]["value"]),
                 condition = item.get("condition", "Unknown"),
                 item_url = item["itemWebUrl"],
                 source = "ebay", #item["listingMarketplaceId"],
-
-                #seller_feedback_percent = 
-                seller_sales_count = item.get("seller", {}).get("feedbackScore"),
+                seller_feedback_percent = float(feedback) if feedback is not None else None,                
+                seller_sales_count = seller.get("feedbackScore"),
                 #has_return_policy =
                 #seller_account_age_years = 
 
             )
 
             listings.append(ul)
+
+        if cache_hit_or_miss == False:
+            cache_set(key = key, value = [l.model_dump() for l in listings], ttl_seconds=3600)
+
     
         return listings
     except Exception as e:

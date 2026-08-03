@@ -17,10 +17,10 @@ const tierLabels: Record<string, string> = {
 // Turns a trust badge's signal + value into a readable pill label
 function badgeLabel(signal: string, actual: number | boolean): string {
   if (signal === "seller_feedback_percent") {
-    return `${actual}% feedback`;
+    return `${actual}% positive feedback`;
   }
   if (signal === "seller_sales_count") {
-    return `${actual} sales`;
+    return `${actual} seller sales`;
   }
   if (signal === "has_return_policy") {
     return actual ? "Returns accepted" : "No returns";
