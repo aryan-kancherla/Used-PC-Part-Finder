@@ -78,12 +78,15 @@ def search_listings(query: str, product_id: str | None = None, limit: int = 10) 
 
         if product_id != None:
             key = f"ebay:{product_id}"
-
+            print(f"about to check cache for {key}")
             redis_get = cache_get(key=key)
+            print(f"cache returned, hit = {redis_get is not None}")
             if redis_get != None:
+                print(f"CACHE HIT: {key}")
                 return [UsedListing(**item) for item in redis_get]
                 # create a UsedListing using the data from redis_get and return that
             else:
+                print(f"CACHE MISS: {key}")
                 cache_hit_or_miss = False   
         access_token = _get_access_token()
 

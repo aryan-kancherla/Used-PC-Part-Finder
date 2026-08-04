@@ -94,7 +94,7 @@ def get_part_listings(build_id: int, part_id: int):
         if build_part == None or build_part.sku == None:
             return PartListingsResponse(listings=[], risk_factors=[])
         else:
-            part_listings = search_listings(query=build_part.name)
+            part_listings = search_listings(query=build_part.name, product_id=build_part.sku)
         
         classifications = classify_matches(build_part.name, build_part.type, part_listings)
         print(f"\n=== {build_part.name} ({build_part.type}) ===")
