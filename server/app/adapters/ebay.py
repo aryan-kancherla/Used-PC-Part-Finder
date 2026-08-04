@@ -99,8 +99,9 @@ def search_listings(query: str, product_id: str | None = None, limit: int = 10) 
 
         params = {
             "q": query,
-            "filter": "conditionIds:{1000|1500|2000|2500|2990|3000|4000}",
-            #"filter": "conditionIds:{2000|2500|2990|3000|4000}",
+            #"filter": "conditionIds:{1000|1500|2000|2500|2990|3000|4000}",
+            "filter": "conditionIds:{1500|2000|2500|2990|3000|4000}",
+            # 1500 = New, but missing some things in packaging (for example)
             # 2000 = Certified Refurbished (like new, seller-refurbished)
             # 2500 = Seller refurbished
             # 2990 = Excellent (used)

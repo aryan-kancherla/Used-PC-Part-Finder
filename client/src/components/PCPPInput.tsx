@@ -24,10 +24,25 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
       <h1 className="text-4xl font-semibold mb-3">
         Optimize your build with used parts.
       </h1>
-      <p className="text-neutral-400 mb-10 max-w-xl mx-auto">
+      <p className="text-neutral-400 mb-8 max-w-xl mx-auto">
         Paste your PCPartPicker list below to find the best deals on the
-        used market. Save up to 40% on GPUs, CPUs, and high-performance RAM.
+        used market.
       </p>
+
+      {/* How-to steps */}
+      <div className="max-w-xl mx-auto mb-8 text-left bg-neutral-900/50 border border-neutral-800 rounded-lg p-4">
+        <div className="text-neutral-300 text-sm font-medium mb-2">
+          How to get your list:
+        </div>
+        <ol className="text-neutral-400 text-sm space-y-1.5 list-decimal list-inside">
+          <li>Open your parts list on PCPartPicker</li>
+          <li>
+            In the <span className="text-neutral-200">Markup</span> row, click the{" "}
+            <span className="text-emerald-400">PCPP icon</span> (the boxy logo) to copy it
+          </li>
+          <li>Paste it below and hit “Find used parts”</li>
+        </ol>
+      </div>
 
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden text-left focus-within:border-emerald-600 transition-colors">
         <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
@@ -45,7 +60,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
           <textarea
             value={text}
             onChange={(e) => onTextChange(e.target.value)}
-            placeholder={`[PCPartPicker Part List]\n\nCPU: AMD Ryzen 7 7800X3D 4.2 GHz 8-Core Processor\nMotherboard: Gigabyte B650 GAMING X AX ATX AM5\nMemory: G.Skill Flare X5 32 GB (2 x 16 GB) DDR5-6000 CL30\nVideo Card: NVIDIA Founders Edition GeForce RTX 4080 16 GB...`}
+            placeholder={`[PCPartPicker Part List](https://pcpartpicker.com/list/...)\nType|Item|Price\n:----|:----|:----\n**CPU** | [AMD Ryzen 7 9800X3D 4.7 GHz 8-Core Processor](...) | $444.99\n**Video Card** | [Gigabyte GAMING OC Radeon RX 9060 XT 16 GB](...) | $459.99\n...`}
             rows={10}
             className="w-full bg-transparent p-4 text-sm text-neutral-200 placeholder-neutral-600 font-mono resize-y focus:outline-none"
           />

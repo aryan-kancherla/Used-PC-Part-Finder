@@ -1,5 +1,6 @@
-import { useState , useCallback} from 'react'
-import type {BuildResponse} from "./types";
+import { useState, useCallback } from 'react'
+import type { BuildResponse } from "./types";
+import { IconPlus } from "@tabler/icons-react";
 import PartCard from "./components/PartCard";
 import UsedCard from "./components/UsedCard";
 import SummaryBar from "./components/SummaryBar";
@@ -13,7 +14,6 @@ function App() {
   const [text, setText] = useState("")
   const [build, setBuild] = useState<BuildResponse | null>(null)
   const [usedPrices, setUsedPrices] = useState<Record<number, number>>({})
-  
 
   const handleSubmit = async () => {
     try {
@@ -36,10 +36,17 @@ function App() {
     }
   };
 
+  // Resets everything to go back to a fresh input screen
+  const startNewBuild = () => {
+    setBuild(null)
+    setText("")           // clear the old paste so the input starts empty
+    setUsedPrices({})     // clear last build's collected used prices
+  }
+
   // Called by each UsedCard when it finds its best price - stores it keyed by part id
   const handleUsedPrice = useCallback((partId: number, price: number) => {
-  setUsedPrices((prev) => ({ ...prev, [partId]: price }))
-}, [])
+    setUsedPrices((prev) => ({ ...prev, [partId]: price }))
+  }, [])
 
   // Sum up all the reported used prices for the summary bar
   const usedTotal = Object.values(usedPrices).reduce((sum, p) => sum + p, 0)
@@ -50,7 +57,7 @@ function App() {
       {/* Header — full width, sits at page top-left */}
       <header className="px-8 py-6">
         <h1
-          onClick={() => setBuild(null)}
+          onClick={startNewBuild}
           className="text-emerald-500 text-xl font-semibold cursor-pointer inline-block hover:text-emerald-400 transition-colors"
         >
           Hardware Hub
@@ -61,13 +68,6 @@ function App() {
       <div className="max-w-6xl mx-auto px-8">
         {build ? (
           <div>
-            <button
-              onClick={() => setBuild(null)}
-              className="text-neutral-400 hover:text-white text-sm mb-6"
-            >
-              ← New build
-            </button>
-
             <SummaryBar
               newTotal={build.total_new_price}
               usedTotal={hasUsedPrices ? usedTotal : null}
@@ -99,6 +99,17 @@ function App() {
                 ))}
               </div>
             </div>
+
+            {/* Floating "new build" button — always visible on the results view */}
+            <button
+              onClick={startNewBuild}
+              title="New build"
+              className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-emerald-600 text-white
+                         flex items-center justify-center shadow-lg
+                         hover:bg-emerald-500 transition-colors z-20"
+            >
+              <IconPlus size={24} />
+            </button>
           </div>
         ) : (
           <div className="flex items-start justify-center pt-16 min-h-[calc(100vh-6rem)]">
