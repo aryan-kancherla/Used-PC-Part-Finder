@@ -127,6 +127,25 @@ def get_part_listings(build_id: int, part_id: int):
             s.listing.price, # price
         ))
 
+            # --- DIAGNOSTIC VERDICT (temporary) ---
+    # One line per part naming WHY it ended where it did, so failure modes are distinguishable.
+        if len(part_listings) == 0:
+        # eBay returned nothing — either a genuine 0-result query or a failed/throttled call.
+        # If "eBay search failed for..." appears ABOVE this line, it was a throughput failure,
+        # not an empty query.
+            print(f"VERDICT [{build_part.name[:40]}]: eBay returned 0 listings (query problem OR search failed — check for 'eBay search failed' above)")
+        elif len(score_listings_list) == 0:
+        # eBay returned listings but every one was filtered to no_match.
+            tiers = [c.tier for c in classifications]
+            rate_limited = any(c.reason == "classification unavailable" for c in classifications)
+            if rate_limited:
+                print(f"VERDICT [{build_part.name[:40]}]: {len(part_listings)} listings, but LLM rate-limited -> all fell back to no_match (THROUGHPUT problem)")
+            else:
+                print(f"VERDICT [{build_part.name[:40]}]: {len(part_listings)} listings, LLM classified all as no_match (MATCHING/PROMPT problem) -- tiers: {tiers}")
+        else:
+            print(f"VERDICT [{build_part.name[:40]}]: SUCCESS -- {len(score_listings_list)} matches from {len(part_listings)} listings")
+    # --- END DIAGNOSTIC ---
+
             
 
         return PartListingsResponse(listings=score_listings_list, risk_factors=risks)
