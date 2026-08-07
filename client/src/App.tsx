@@ -14,17 +14,23 @@ function App() {
   const [text, setText] = useState("")
   const [build, setBuild] = useState<BuildResponse | null>(null)
   const [usedPrices, setUsedPrices] = useState<Record<number, number>>({})
+  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async () => {
+    setError(null)  // clear any previous error before trying again
     try {
-      const response = await fetch("http://localhost:8000/builds", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/builds`, {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({ raw_text: text}),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to parse build")
+        // 400 = the paste couldn't be parsed; anything else = server-side problem
+        if (response.status === 400) {
+          throw new Error("That doesn't look like a PCPartPicker list. Make sure you clicked the PCPP icon in the Markup row to copy it, then paste again.")
+        }
+        throw new Error("Something went wrong on our end. Please try again in a moment.")
       }
 
       const data = await response.json();
@@ -32,6 +38,9 @@ function App() {
       setUsedPrices({})  // reset collected used prices when a new build is submitted
       console.log("Build response:", data);
     } catch(err) {
+      // Surface a readable message to the user instead of only logging
+      const message = err instanceof Error ? err.message : "Something went wrong. Please try again."
+      setError(message)
       console.error("Error:", err);
     }
   };
@@ -41,6 +50,7 @@ function App() {
     setBuild(null)
     setText("")           // clear the old paste so the input starts empty
     setUsedPrices({})     // clear last build's collected used prices
+    setError(null)        // clear any lingering error message
   }
 
   // Called by each UsedCard when it finds its best price - stores it keyed by part id
@@ -117,6 +127,7 @@ function App() {
               text={text}
               onTextChange={setText}
               onSubmit={handleSubmit}
+              error={error}
             />
           </div>
         )}

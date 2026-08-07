@@ -42,7 +42,7 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
     const fetchListings = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8000/builds/${buildId}/parts/${partId}/listings`
+          `${import.meta.env.VITE_API_URL}/builds/${buildId}/parts/${partId}/listings`
         );
         const result = await response.json();
         if (active == true) {

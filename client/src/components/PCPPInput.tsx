@@ -4,9 +4,10 @@ interface PCPPInputProps {
   text: string;
   onTextChange: (value: string) => void;
   onSubmit: () => void;
+  error: string | null;
 }
 
-export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputProps) {
+export default function PCPPInput({ text, onTextChange, onSubmit, error }: PCPPInputProps) {
   const handlePaste = async () => {
     try {
       const clipboardText = await navigator.clipboard.readText();
@@ -26,7 +27,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
       </h1>
       <p className="text-neutral-400 mb-8 max-w-xl mx-auto">
         Paste your PCPartPicker list below to find the best deals on the
-        used market.
+        used market. Save up to 40% on GPUs, CPUs, and high-performance RAM.
       </p>
 
       {/* How-to steps */}
@@ -38,7 +39,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
           <li>Open your parts list on PCPartPicker</li>
           <li>
             In the <span className="text-neutral-200">Markup</span> row, click the{" "}
-            <span className="text-emerald-400">PCPP icon</span> (the boxy logo) to copy it
+            <span className="text-emerald-400">PCPP icon</span> (the square logo) to copy it
           </li>
           <li>Paste it below and hit “Find used parts”</li>
         </ol>
@@ -84,6 +85,13 @@ export default function PCPPInput({ text, onTextChange, onSubmit }: PCPPInputPro
           </div>
         </div>
       </div>
+
+      {/* Error message — only shown when a submit fails */}
+      {error && (
+        <p className="mt-4 text-red-400 text-sm max-w-xl mx-auto">
+          {error}
+        </p>
+      )}
 
       <button
         onClick={onSubmit}
