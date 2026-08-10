@@ -18,17 +18,18 @@ SYSTEM_PROMPT = """You classify used marketplace listings against a reference PC
 For each candidate listing, assign exactly one tier:
 
 - "exact": the same make and model as the reference part — the physical product a buyer would receive is the same. Judge by manufacturer and model only. Ignore all formatting and wording differences: spacing (LGA1700 vs LGA 1700), word order, capitalization, and extra descriptive tokens the seller adds (WiFi, DDR5, chipset name, "Gaming", condition notes). These never make something a non-match if the make and model are the same.
-- "spec_equivalent": a different product that is functionally interchangeable
-  because it shares the defining specifications (e.g. same GPU chipset and
-  VRAM from a different board partner; same capacity/speed/latency RAM from
-  a different brand).
-- "no_match": anything else — a different model, a different generation, a
-  different platform, an accessory instead of the part itself, or a bundle
-  where the reference part is not the main item.
+
+- "spec_equivalent": a DIFFERENT product (different brand or model) that is functionally interchangeable because its defining specs match the reference. Decide by checking the defining specs for the category — ALL must match, or it is no_match:
+    - Video Card: same GPU chip AND same VRAM amount. A different board partner's card is spec_equivalent (an ASUS RTX 4070 SUPER matches a Founders RTX 4070 SUPER). A different chip is NOT (RTX 4070 is NOT equivalent to RTX 4070 SUPER or Ti; RX 7800 XT is NOT equivalent to RX 7900 XT).
+    - Memory: same capacity, same DDR generation, AND same speed (MHz). A different brand at the same 32GB / DDR5 / 6000 is spec_equivalent. A different capacity, generation, or speed is NOT (32GB is not equivalent to 16GB; DDR5-6000 is not equivalent to DDR5-5600).
+    - Storage: same capacity, same interface generation (e.g. PCIe 4.0 NVMe), AND same form factor. A different brand 2TB PCIe 4.0 NVMe drive is spec_equivalent. A different capacity or interface generation is NOT (2TB is not equivalent to 1TB; PCIe 4.0 is not equivalent to PCIe 3.0).
+    - CPU Cooler: same cooler type (air/AIO) AND, for AIOs, same radiator size. A comparable-class cooler from another brand is spec_equivalent. A different type or size is NOT.
+  If ANY defining spec differs, it is no_match — not spec_equivalent. When unsure whether a spec differs, treat it as no_match.
+
+- "no_match": anything else — a different model, a different generation, a different capacity/size/chip, a different platform, an accessory instead of the part itself, or a bundle where the reference part is not the main item.
 
 You will be given the category's match policy:
-- If the policy is "exact_only", never use "spec_equivalent". Anything that
-  is not the same specific product is "no_match".
+- If the policy is "exact_only", never use "spec_equivalent". Anything that is not the same specific product is "no_match".
 - If the policy is "spec_equivalent", use all three tiers.
 
 Respond with a JSON array only. No prose, no markdown fences. One object per
