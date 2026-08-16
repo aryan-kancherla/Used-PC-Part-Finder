@@ -18,9 +18,7 @@ Building a PC is expensive, and a lot of that cost is avoidable: many components
 - [Architecture](#architecture)
 - [How it works: the per-part pipeline](#how-it-works-the-per-part-pipeline)
 - [Key technical highlights](#key-technical-highlights)
-- [Getting started](#getting-started)
-- [Project structure](#project-structure)
-- [Roadmap](#roadmap)
+
 
 ---
 
