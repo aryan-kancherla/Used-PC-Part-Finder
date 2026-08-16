@@ -4,7 +4,6 @@
 
 Building a PC is expensive, and a lot of that cost is avoidable: many components (GPUs, CPUs, high-performance RAM) sell for far less on the used market. But checking each part by hand — searching a marketplace, filtering out wrong models and accessories, judging whether a seller is trustworthy — is tedious enough that most builders don't bother. Hardware Hub collapses that entire process into a single paste, and across sample builds surfaces roughly **$200–300 in savings per build**.
 
-> **Status:** Actively developed. Core pipeline works end-to-end on live production data. Not yet publicly deployed (deployment prepped; see [Roadmap](#roadmap)).
 
 <!-- Add a screenshot or GIF of the two-column results view here once you have one — recruiters weight this heavily. e.g.: -->
 <!-- ![Hardware Hub results view](./docs/screenshot.png) -->
