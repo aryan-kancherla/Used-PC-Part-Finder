@@ -121,6 +121,7 @@ def search_listings(query: str, product_id: str | None = None, limit: int = 10) 
             seller = item.get("seller", {})
             feedback = seller.get("feedbackPercentage")
             ul = UsedListing (
+                item_id = item["itemId"],
                 title = item["title"],
                 price = float(item["price"]["value"]),
                 condition = item.get("condition", "Unknown"),

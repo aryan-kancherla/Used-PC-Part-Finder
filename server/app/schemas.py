@@ -4,6 +4,7 @@ from pydantic import BaseModel
 # No matter what source I use to get used listing (eBay, Reddit, etc), the raw source information will be turned into a UsedListing object.
 # That way, it's easier to add more and more used listing sources and the data shape stays consistent
 class UsedListing(BaseModel):
+    item_id: str
     title: str
     price: float
     condition: str

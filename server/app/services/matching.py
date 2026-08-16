@@ -5,6 +5,7 @@ import json, time
 from app.config import GROQ_API_KEY, GROQ_MODEL, DATABASE_URL
 from app.models import CategoryPolicy
 from app.schemas import UsedListing, MatchResult
+from app.cache import cache_get, cache_set, classification_key
 
 engine = create_engine(DATABASE_URL)
 
