@@ -96,7 +96,7 @@ def get_part_listings(build_id: int, part_id: int):
         else:
             part_listings = search_listings(query=build_part.name, product_id=build_part.sku)
         
-        classifications = classify_matches(build_part.name, build_part.type, part_listings)
+        classifications = classify_matches(build_part.name, build_part.type, part_listings, product_id=build_part.sku)
         print(f"\n=== {build_part.name} ({build_part.type}) ===")
         print(f"eBay returned {len(part_listings)} raw listings")
         for i, l in enumerate(part_listings):

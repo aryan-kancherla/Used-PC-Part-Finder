@@ -41,10 +41,11 @@ candidate, in the order given:
 Keep each "reason" under 10 words."""
 
 
-def classify_matches(part_name: str, category: str, listings: list[UsedListing]) -> list[MatchResult]:
+def classify_matches(part_name: str, category: str, listings: list[UsedListing], product_id: str | None = None) -> list[MatchResult]:
+    # takes in the 10 eBay listings as a parameter and classifies them
+    # Function is called once per pc part
     if not listings:
         return []
-
 
     with Session(engine) as session:
         match_policy_row = session.exec(select(CategoryPolicy).where(CategoryPolicy.category == category)).first()
@@ -54,7 +55,46 @@ def classify_matches(part_name: str, category: str, listings: list[UsedListing])
         match_policy = match_policy_row.match_policy
     else:
         match_policy = "exact_only"
-        
+
+    hits = {}
+    misses = []
+    for listing in listings:
+        cached = None
+        if product_id is not None:
+            cached = cache_get(classification_key(product_id, listing.item_id))
+        if cached is not None:
+            hits[listing.item_id] = MatchResult(tier=cached["tier"], reason=cached["reason"])
+        else:
+            misses.append(listing)
+
+    if not misses:
+        return [hits[listing.item_id] for listing in listings]
+
+    fresh = _classify_with_llm(part_name, category, match_policy, misses)
+
+    if product_id is not None:
+        for listing, result in zip(misses, fresh):
+            cache_set(
+                classification_key(product_id, listing.item_id),
+                {"tier": result.tier, "reason": result.reason},
+                ttl_seconds=60 * 60 * 24 * 7,  
+            )
+
+    fresh_by_id = {}
+    for listing, result in zip(misses, fresh):
+        fresh_by_id[listing.item_id] = result
+
+    merged = []
+    for listing in listings:
+        if listing.item_id in hits:
+            merged.append(hits[listing.item_id])
+        else:
+            merged.append(fresh_by_id[listing.item_id])
+    return merged
+
+
+def _classify_with_llm(part_name: str, category: str, match_policy: str, listings: list[UsedListing]) -> list[MatchResult]:
+    """Send a batch of listings to the LLM and return one MatchResult per listing, in order."""
     candidate_lines = ""
     for i, listing in enumerate(listings, start = 1):
         candidate_lines += f"{i}. {listing.title}\n"
@@ -64,7 +104,7 @@ Match policy: {match_policy}
 
 Candidates:
 {candidate_lines}"""
-    
+
     fallback = []
     for _ in listings:
         fallback.append(MatchResult(tier="no_match", reason="classification unavailable"))
@@ -111,7 +151,7 @@ Candidates:
             if "429" in str(e) and attempt < max_retries - 1:
                 print(f"Rate limited, waiting {wait}s before retry (attempt {attempt + 1})")
                 time.sleep(wait)
-                wait = wait * 2   # exponential backoff: 1s, 2s, 4s
+                wait = wait * 2   
                 continue
             else:
                 print(f"Match classification failed: {e}")
