@@ -30,7 +30,6 @@ function badgeLabel(signal: string, actual: number | boolean): string {
 export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: UsedCardProps) {
   const [data, setData] = useState<PartListingsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  // Fetch this part's scored listings when the card mounts
   useEffect(() => {
     let active = true;
     const fetchListings = async () => {
@@ -56,13 +55,11 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
       active = false;
     };
   }, [buildId, partId]);
-  // Report the best used price up to the parent once data arrives
   useEffect(() => {
     if (data && data.listings.length > 0) {
       onBestPrice(partId, data.listings[0].listing.price);
     }
   }, [data, partId, onBestPrice]);
-  // State 1: loading (the GET request is still running)
   if (loading) {
     return (
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex items-center justify-center h-full">
@@ -72,7 +69,6 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
       </div>
     );
   }
-  // State 2: empty / thin market (nothing came back or everything was filtered)
   if (!data || data.listings.length === 0) {
     return (
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex items-center justify-center h-full">
@@ -82,14 +78,12 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
       </div>
     );
   }
-  // State 3: results — best match is listings[0] since the backend already sorted
   const best = data.listings[0];
   const usedPrice = best.listing.price;
   const savings = newPrice !== null ? newPrice - usedPrice : null;
   return (
     <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex flex-col justify-between h-full">
       <div>
-        {/* Fixed-height header so the title below aligns with the PartCard title */}
         <div className="h-12">
           <div className="flex items-center justify-between mb-2">
             <span className="text-neutral-600 text-xs">BEST USED</span>
@@ -106,7 +100,6 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
         >
           {best.listing.title}
         </a>
-        {/* Trust badges — green if passed, red if failed */}
         <div className="flex flex-wrap gap-1.5 mt-3">
           {best.trust.badges.map((badge, i) => (
             <span
@@ -133,13 +126,11 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
             </span>
           )}
         </div>
-        {/* Risk factors — hidden behind a hover tooltip to keep the card compact */}
         {data.risk_factors.length > 0 && (
           <div className="relative group">
             <span className="text-amber-500/80 text-xs cursor-help border-b border-dotted border-amber-500/40">
               ⚠ {data.risk_factors.length} things to check
             </span>
-            {/* Tooltip — hidden until the group is hovered */}
             <div className="absolute right-0 bottom-full mb-2 w-72 z-10
                             opacity-0 invisible group-hover:opacity-100 group-hover:visible
                             transition-opacity

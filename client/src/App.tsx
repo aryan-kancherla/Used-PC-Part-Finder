@@ -13,7 +13,7 @@ function App() {
   const [usedPrices, setUsedPrices] = useState<Record<number, number>>({})
   const [error, setError] = useState<string | null>(null)
   const handleSubmit = async () => {
-    setError(null)  // clear any previous error before trying again
+    setError(null)  
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/builds`, {
         method: "POST",
@@ -21,7 +21,6 @@ function App() {
         body: JSON.stringify({ raw_text: text}),
       });
       if (!response.ok) {
-        // 400 = the paste couldn't be parsed; anything else = server-side problem
         if (response.status === 400) {
           throw new Error("That doesn't look like a PCPartPicker list. Make sure you clicked the PCPP icon in the Markup row to copy it, then paste again.")
         }
@@ -29,10 +28,9 @@ function App() {
       }
       const data = await response.json();
       setBuild(data)
-      setUsedPrices({})  // reset collected used prices when a new build is submitted
+      setUsedPrices({})  
       console.log("Build response:", data);
     } catch(err) {
-      // Surface a readable message to the user instead of only logging
       const message = err instanceof Error ? err.message : "Something went wrong. Please try again."
       setError(message)
       console.error("Error:", err);
@@ -41,9 +39,9 @@ function App() {
   // Resets everything to go back to a fresh input screen
   const startNewBuild = () => {
     setBuild(null)
-    setText("")           // clear the old paste so the input starts empty
-    setUsedPrices({})     // clear last build's collected used prices
-    setError(null)        // clear any lingering error message
+    setText("")          
+    setUsedPrices({})     
+    setError(null)        
   }
   // Called by each UsedCard when it finds its best price - stores it keyed by part id
   const handleUsedPrice = useCallback((partId: number, price: number) => {
@@ -54,7 +52,6 @@ function App() {
   const hasUsedPrices = Object.keys(usedPrices).length > 0
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
-      {/* Header — full width, sits at page top-left */}
       <header className="px-8 py-6">
         <h1
           onClick={startNewBuild}
@@ -71,12 +68,10 @@ function App() {
               newTotal={build.total_new_price}
               usedTotal={hasUsedPrices ? usedTotal : null}
             />
-            {/* Section labels above the two columns */}
             <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
               <div>● Current build (new)</div>
               <div>● Best used matches</div>
             </div>
-            {/* Two columns, paired row by row so each new card matches its used card's height */}
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               {build.parts.map((part) => (
                 <React.Fragment key={part.id}>
@@ -90,7 +85,6 @@ function App() {
                 </React.Fragment>
               ))}
             </div>
-            {/* Floating "new build" button — always visible on the results view */}
             <button
               onClick={startNewBuild}
               title="New build"
