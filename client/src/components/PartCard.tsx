@@ -1,17 +1,17 @@
 import type { Part } from "../types";
-
 interface PartCardProps {
   part: Part;
 }
-
 export default function PartCard({ part }: PartCardProps) {
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-[180px] flex flex-col justify-between">
+    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-[180px] flex flex-col justify-between h-full">
       <div>
-        <div className="text-neutral-500 text-xs uppercase tracking-wider mb-2">
-          {part.type}
+        <div className="h-12">
+          <div className="text-neutral-500 text-xs uppercase tracking-wider mb-2">
+            {part.type}
+          </div>
+          <div className="text-neutral-600 text-xs mb-2">NEW</div>
         </div>
-        <div className="text-neutral-600 text-xs mb-2">NEW</div>
         
         {part.product_url ? (
   
@@ -27,7 +27,6 @@ export default function PartCard({ part }: PartCardProps) {
           </span>
         )}
       </div>
-
       {part.new_price !== null && (
         <div className="mt-4">
           <span className="text-2xl font-mono text-white">

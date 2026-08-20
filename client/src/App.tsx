@@ -1,21 +1,17 @@
-import { useState, useCallback } from 'react'
+import React, { useState, useCallback } from 'react'
 import type { BuildResponse } from "./types";
 import { IconPlus } from "@tabler/icons-react";
 import PartCard from "./components/PartCard";
 import UsedCard from "./components/UsedCard";
 import SummaryBar from "./components/SummaryBar";
 import PCPPInput from "./components/PCPPInput";
-
 import './App.css'
-
 function App() {
-
   // for this code, "text" is a variable and setText is a function to set the value of "text"
   const [text, setText] = useState("")
   const [build, setBuild] = useState<BuildResponse | null>(null)
   const [usedPrices, setUsedPrices] = useState<Record<number, number>>({})
   const [error, setError] = useState<string | null>(null)
-
   const handleSubmit = async () => {
     setError(null)  // clear any previous error before trying again
     try {
@@ -24,7 +20,6 @@ function App() {
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({ raw_text: text}),
       });
-
       if (!response.ok) {
         // 400 = the paste couldn't be parsed; anything else = server-side problem
         if (response.status === 400) {
@@ -32,7 +27,6 @@ function App() {
         }
         throw new Error("Something went wrong on our end. Please try again in a moment.")
       }
-
       const data = await response.json();
       setBuild(data)
       setUsedPrices({})  // reset collected used prices when a new build is submitted
@@ -44,7 +38,6 @@ function App() {
       console.error("Error:", err);
     }
   };
-
   // Resets everything to go back to a fresh input screen
   const startNewBuild = () => {
     setBuild(null)
@@ -52,16 +45,13 @@ function App() {
     setUsedPrices({})     // clear last build's collected used prices
     setError(null)        // clear any lingering error message
   }
-
   // Called by each UsedCard when it finds its best price - stores it keyed by part id
   const handleUsedPrice = useCallback((partId: number, price: number) => {
     setUsedPrices((prev) => ({ ...prev, [partId]: price }))
   }, [])
-
   // Sum up all the reported used prices for the summary bar
   const usedTotal = Object.values(usedPrices).reduce((sum, p) => sum + p, 0)
   const hasUsedPrices = Object.keys(usedPrices).length > 0
-
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
       {/* Header — full width, sits at page top-left */}
@@ -73,7 +63,6 @@ function App() {
           Hardware Hub
         </h1>
       </header>
-
       {/* Main content */}
       <div className="max-w-6xl mx-auto px-8">
         {build ? (
@@ -82,34 +71,25 @@ function App() {
               newTotal={build.total_new_price}
               usedTotal={hasUsedPrices ? usedTotal : null}
             />
-
             {/* Section labels above the two columns */}
             <div className="grid grid-cols-2 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
               <div>● Current build (new)</div>
               <div>● Best used matches</div>
             </div>
-
-            {/* Two columns of independent cards */}
-            <div className="grid grid-cols-2 gap-6">
-              <div className="flex flex-col gap-3">
-                {build.parts.map((part) => (
-                  <PartCard key={part.id} part={part} />
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-3">
-                {build.parts.map((part) => (
+            {/* Two columns, paired row by row so each new card matches its used card's height */}
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+              {build.parts.map((part) => (
+                <React.Fragment key={part.id}>
+                  <PartCard part={part} />
                   <UsedCard
-                    key={part.id}
                     buildId={build.build_id}
                     partId={part.id}
                     newPrice={part.new_price}
                     onBestPrice={handleUsedPrice}
                   />
-                ))}
-              </div>
+                </React.Fragment>
+              ))}
             </div>
-
             {/* Floating "new build" button — always visible on the results view */}
             <button
               onClick={startNewBuild}
@@ -135,5 +115,4 @@ function App() {
     </div>
   );
 }
-
 export default App;
