@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
-import type { PartListingsResponse } from "../types";
+import { useDraggable } from "@dnd-kit/core";
+import type { PartListingsResponse, RevisedSelection } from "../types";
+
 interface UsedCardProps {
   buildId: number;
   partId: number;
   newPrice: number | null;
   onBestPrice: (partId: number, price: number) => void;
+  dragId: string;
 }
 // Maps the raw tier string to a readable label for the tier badge
 const tierLabels: Record<string, string> = {
@@ -27,9 +30,30 @@ function badgeLabel(signal: string, actual: number | boolean): string {
   }
   return signal;
 }
-export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: UsedCardProps) {
+export default function UsedCard({ buildId, partId, newPrice, onBestPrice, dragId }: UsedCardProps) {
   const [data, setData] = useState<PartListingsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Get the best listing for drag data (if available)
+  const best = data && data.listings.length > 0 ? data.listings[0] : null;
+  const usedPrice = best ? best.listing.price : 0;
+  const savings = best && newPrice !== null ? newPrice - usedPrice : null;
+
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: dragId,
+    data: best ? {
+      partId: partId,
+      source: "used",
+      name: best.listing.title,
+      price: best.listing.price,
+      link: best.listing.item_url,
+      tier: best.match.tier,
+      condition: best.listing.condition,
+      trustBadges: best.trust.badges,
+      savings: savings,
+    } as RevisedSelection : undefined,
+    disabled: !best,  // disabled in loading/empty states
+  });
   useEffect(() => {
     let active = true;
     const fetchListings = async () => {
@@ -69,7 +93,7 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
       </div>
     );
   }
-  if (!data || data.listings.length === 0) {
+  if (!data || data.listings.length === 0 || !best) {
     return (
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex items-center justify-center h-full">
         <div className="text-neutral-600 text-sm italic">
@@ -78,11 +102,14 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice }: Use
       </div>
     );
   }
-  const best = data.listings[0];
-  const usedPrice = best.listing.price;
-  const savings = newPrice !== null ? newPrice - usedPrice : null;
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex flex-col justify-between h-full">
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      className={`bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-45 flex flex-col justify-between h-full ${isDragging ? "opacity-50" : ""}`}
+      style={{ cursor: "grab" }}
+    >
       <div>
         <div className="h-12">
           <div className="flex items-center justify-between mb-2">

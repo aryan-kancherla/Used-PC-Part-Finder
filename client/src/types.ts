@@ -59,5 +59,18 @@ export interface PartListingsResponse {
     risk_factors: RiskFactorOut[];
 }
 
+export interface RevisedSelection {
+    partId: number;
+    source: "new" | "used";
+    name: string;
+    price: number | null;
+    link: string | null;
+    tier?: string;
+    // Additional fields for used items to render like UsedCard
+    condition?: string;
+    trustBadges?: TrustBadge[];
+    savings?: number | null;
+}
+
 
 
