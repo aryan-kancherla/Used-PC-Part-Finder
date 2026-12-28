@@ -32,17 +32,32 @@ export default function PCPPInput({ text, onTextChange, onSubmit, error }: PCPPI
 
       {/* How-to steps */}
       <div className="max-w-xl mx-auto mb-8 text-left bg-neutral-900/50 border border-neutral-800 rounded-lg p-4">
-        <div className="text-neutral-300 text-sm font-medium mb-2">
-          How to get your list:
+        <div className="text-neutral-300 text-sm font-medium mb-3">
+          Two ways to import your build:
         </div>
-        <ol className="text-neutral-400 text-sm space-y-1.5 list-decimal list-inside">
-          <li>Open your parts list on PCPartPicker</li>
-          <li>
-            In the <span className="text-neutral-200">Markup</span> row, click the{" "}
-            <span className="text-emerald-400">PCPP icon</span> (the square logo) to copy it
-          </li>
-          <li>Paste it below and hit “Find used parts”</li>
-        </ol>
+
+        <div className="mb-3">
+          <div className="text-emerald-400 text-xs font-medium uppercase tracking-wider mb-1">
+            Option 1: Paste URL (easiest)
+          </div>
+          <p className="text-neutral-400 text-sm">
+            Copy your PCPartPicker list URL from the browser address bar and paste it below.
+          </p>
+        </div>
+
+        <div>
+          <div className="text-neutral-500 text-xs font-medium uppercase tracking-wider mb-1">
+            Option 2: Paste Markdown
+          </div>
+          <ol className="text-neutral-500 text-sm space-y-1 list-decimal list-inside">
+            <li>Open your parts list on PCPartPicker</li>
+            <li>
+              In the <span className="text-neutral-300">Markup</span> row, click the{" "}
+              <span className="text-emerald-400">PCPP icon</span> to copy
+            </li>
+            <li>Paste it below</li>
+          </ol>
+        </div>
       </div>
 
       <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden text-left focus-within:border-emerald-600 transition-colors">
@@ -53,7 +68,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit, error }: PCPPI
             <div className="w-3 h-3 rounded-full bg-green-500/60"></div>
           </div>
           <div className="text-neutral-500 text-xs font-mono uppercase tracking-wider">
-            PCPartPicker_Markdown_Import
+            PCPartPicker_Import
           </div>
         </div>
 
@@ -61,7 +76,7 @@ export default function PCPPInput({ text, onTextChange, onSubmit, error }: PCPPI
           <textarea
             value={text}
             onChange={(e) => onTextChange(e.target.value)}
-            placeholder={`[PCPartPicker Part List](https://pcpartpicker.com/list/...)\nType|Item|Price\n:----|:----|:----\n**CPU** | [AMD Ryzen 7 9800X3D 4.7 GHz 8-Core Processor](...) | $444.99\n**Video Card** | [Gigabyte GAMING OC Radeon RX 9060 XT 16 GB](...) | $459.99\n...`}
+            placeholder={`https://pcpartpicker.com/list/abc123\n\n--- OR paste markdown ---\n\n[PCPartPicker Part List](https://pcpartpicker.com/list/...)\nType|Item|Price\n:----|:----|:----\n**CPU** | [AMD Ryzen 7 9800X3D](...) | $444.99\n...`}
             rows={10}
             className="w-full bg-transparent p-4 text-sm text-neutral-200 placeholder-neutral-600 font-mono resize-y focus:outline-none"
           />

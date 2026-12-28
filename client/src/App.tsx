@@ -22,9 +22,22 @@ function App() {
       });
       if (!response.ok) {
         if (response.status === 400) {
-          throw new Error("That doesn't look like a PCPartPicker list. Make sure you clicked the PCPP icon in the Markup row to copy it, then paste again.")
+          const errorData = await response.json().catch(() => null);
+          const detail = errorData?.detail || "No parts found";
+
+          if (detail.includes("private")) {
+            throw new Error("This build appears to be private or empty. Make it public on PCPartPicker, or paste the markdown instead.");
+          }
+
+          throw new Error("That doesn't look like a valid PCPartPicker list or URL. Check the format and try again.");
         }
-        throw new Error("Something went wrong on our end. Please try again in a moment.")
+        if (response.status === 502) {
+          throw new Error("Couldn't reach PCPartPicker right now. Please try pasting the markdown instead.");
+        }
+        if (response.status === 503) {
+          throw new Error("PCPartPicker is blocking our request. Please paste the markdown instead.");
+        }
+        throw new Error("Something went wrong on our end. Please try again in a moment.");
       }
       const data = await response.json();
       setBuild(data)
