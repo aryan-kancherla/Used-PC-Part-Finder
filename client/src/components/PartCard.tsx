@@ -1,10 +1,31 @@
-import type { Part } from "../types";
+import { useDraggable } from "@dnd-kit/core";
+import type { Part, RevisedSelection } from "../types";
+
 interface PartCardProps {
   part: Part;
+  dragId: string;
 }
-export default function PartCard({ part }: PartCardProps) {
+
+export default function PartCard({ part, dragId }: PartCardProps) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: dragId,
+    data: {
+      partId: part.id,
+      source: "new",
+      name: part.name,
+      price: part.new_price,
+      link: part.product_url,
+    } as RevisedSelection,
+  });
+
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-[180px] flex flex-col justify-between h-full">
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      className={`bg-neutral-900 border border-neutral-800 rounded-xl p-5 min-h-[180px] flex flex-col justify-between h-full ${isDragging ? "opacity-50" : ""}`}
+      style={{ cursor: "grab" }}
+    >
       <div>
         <div className="h-12">
           <div className="text-neutral-500 text-xs uppercase tracking-wider mb-2">
