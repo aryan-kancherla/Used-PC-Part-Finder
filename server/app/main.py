@@ -9,6 +9,7 @@ from sqlmodel import select
 from app.config import DATABASE_URL
 from app.models import Build, BuildPart
 from app.parser import parse_pcpp_markdown
+from app.scraper import is_pcpp_url, fetch_parts_from_url
 from app.adapters.ebay import search_listings
 from app.schemas import UsedListing, TrustResult, MatchResult, ScoredListing, PartListingsResponse
 from app.services.matching import classify_matches 
@@ -42,7 +43,20 @@ class BuildRequest(BaseModel):
 
 @app.post("/builds")
 def create_build(request: BuildRequest):
-    all_pc_parts = parse_pcpp_markdown(request.raw_text)
+    input_text = request.raw_text.strip()
+
+    if is_pcpp_url(input_text):
+        try:
+            all_pc_parts = fetch_parts_from_url(input_text)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except PermissionError as e:
+            raise HTTPException(status_code=503, detail=str(e))
+        except ConnectionError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        all_pc_parts = parse_pcpp_markdown(input_text)
+
     if len(all_pc_parts) == 0:
         raise HTTPException(
             status_code = 400,
