@@ -41,7 +41,7 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice, dragI
 
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId,
-    data: best ? {
+    data: best && data ? {
       partId: partId,
       source: "used",
       name: best.listing.title,
@@ -51,6 +51,7 @@ export default function UsedCard({ buildId, partId, newPrice, onBestPrice, dragI
       condition: best.listing.condition,
       trustBadges: best.trust.badges,
       savings: savings,
+      riskFactors: data.risk_factors,
     } as RevisedSelection : undefined,
     disabled: !best,  // disabled in loading/empty states
   });
