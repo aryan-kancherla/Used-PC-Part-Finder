@@ -97,14 +97,38 @@ export default function RevisedSlot({ partId, selection }: RevisedSlotProps) {
             </div>
           )}
         </div>
-        <div className="mt-4 flex items-baseline gap-2">
-          <span className="text-2xl font-mono text-emerald-400">
-            {selection.price !== null ? `$${selection.price.toFixed(2)}` : "—"}
-          </span>
-          {selection.savings !== null && selection.savings !== undefined && selection.savings > 0 && (
-            <span className="text-emerald-500 text-sm">
-              save ${selection.savings.toFixed(2)}
+        <div className="mt-4 flex items-end justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-mono text-emerald-400">
+              {selection.price !== null ? `$${selection.price.toFixed(2)}` : "—"}
             </span>
+            {selection.savings !== null && selection.savings !== undefined && selection.savings > 0 && (
+              <span className="text-emerald-500 text-sm">
+                save ${selection.savings.toFixed(2)}
+              </span>
+            )}
+          </div>
+          {selection.riskFactors && selection.riskFactors.length > 0 && (
+            <div className="relative group">
+              <span className="text-amber-500/80 text-xs cursor-help border-b border-dotted border-amber-500/40">
+                ⚠ {selection.riskFactors.length} things to check
+              </span>
+              <div className="absolute right-0 bottom-full mb-2 w-72 z-10
+                              opacity-0 invisible group-hover:opacity-100 group-hover:visible
+                              transition-opacity
+                              bg-neutral-950 border border-amber-900/50 rounded-lg p-3 shadow-xl">
+                <div className="text-amber-500 text-xs font-medium mb-2">
+                  {selection.condition} · ask the seller
+                </div>
+                <ul className="text-neutral-300 text-xs space-y-1.5">
+                  {selection.riskFactors.map((risk, i) => (
+                    <li key={i}>
+                      {risk.seller_question ?? risk.risk_description}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           )}
         </div>
       </div>

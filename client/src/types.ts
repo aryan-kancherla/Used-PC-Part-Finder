@@ -70,6 +70,7 @@ export interface RevisedSelection {
     condition?: string;
     trustBadges?: TrustBadge[];
     savings?: number | null;
+    riskFactors?: RiskFactorOut[];
 }
 
 

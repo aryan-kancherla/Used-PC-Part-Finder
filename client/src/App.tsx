@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import type { BuildResponse, RevisedSelection } from "./types";
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlus, IconDownload } from "@tabler/icons-react";
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import PartCard from "./components/PartCard";
@@ -124,6 +124,112 @@ function App() {
       revisedTotal = revisedTotal + selection.price;
     }
   }
+
+  // CSV field escaper: wraps in quotes if field contains comma, quote, or newline; doubles internal quotes
+  const escapeCsvField = (field: string | number | null | undefined): string => {
+    if (field === null || field === undefined) {
+      return "";
+    }
+    const stringValue = String(field);
+    const needsQuotes = stringValue.includes(",") || stringValue.includes('"') || stringValue.includes("\n");
+    if (needsQuotes) {
+      const escaped = stringValue.replace(/"/g, '""');
+      return `"${escaped}"`;
+    }
+    return stringValue;
+  };
+
+  // Generate and download the revised build as a CSV file
+  const downloadRevisedBuildCsv = () => {
+    if (build === null) {
+      return;
+    }
+
+    const rows: string[] = [];
+
+    // Header row
+    const headerRow = [
+      escapeCsvField("Category"),
+      escapeCsvField("Part"),
+      escapeCsvField("Condition"),
+      escapeCsvField("Price"),
+      escapeCsvField("Link"),
+    ];
+    rows.push(headerRow.join(","));
+
+    // Part rows - iterate in the same order as build.parts
+    for (const part of build.parts) {
+      const selection = revisedBuild[part.id];
+      if (selection === undefined) {
+        continue;
+      }
+
+      const category = part.type;
+      const partName = selection.name;
+      const condition = selection.source === "new" ? "New" : "Used";
+      const price = selection.price !== null ? selection.price.toFixed(2) : "";
+      const link = selection.link !== null ? selection.link : "";
+
+      const partRow = [
+        escapeCsvField(category),
+        escapeCsvField(partName),
+        escapeCsvField(condition),
+        escapeCsvField(price),
+        escapeCsvField(link),
+      ];
+      rows.push(partRow.join(","));
+    }
+
+    // Blank line before totals
+    rows.push("");
+
+    // Totals rows
+    const newTotal = build.total_new_price;
+    const savings = newTotal - revisedTotal;
+
+    const revisedTotalRow = [
+      escapeCsvField("Revised build total"),
+      escapeCsvField(""),
+      escapeCsvField(""),
+      escapeCsvField(revisedTotal.toFixed(2)),
+      escapeCsvField(""),
+    ];
+    rows.push(revisedTotalRow.join(","));
+
+    const newTotalRow = [
+      escapeCsvField("All-new total"),
+      escapeCsvField(""),
+      escapeCsvField(""),
+      escapeCsvField(newTotal.toFixed(2)),
+      escapeCsvField(""),
+    ];
+    rows.push(newTotalRow.join(","));
+
+    const savingsRow = [
+      escapeCsvField("Savings vs all-new"),
+      escapeCsvField(""),
+      escapeCsvField(""),
+      escapeCsvField(savings.toFixed(2)),
+      escapeCsvField(""),
+    ];
+    rows.push(savingsRow.join(","));
+
+    // Build final CSV string with UTF-8 BOM for Excel compatibility
+    const bom = "\uFEFF";
+    const csvContent = bom + rows.join("\n");
+
+    // Create blob and trigger download
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "hardware-hub-build.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
       <header className="px-8 py-6">
@@ -146,7 +252,17 @@ function App() {
             <div className="grid grid-cols-3 gap-6 mb-2 text-neutral-500 text-xs uppercase tracking-wider">
               <div>● Current build (new)</div>
               <div>● Best used matches</div>
-              <div>● Your revised build</div>
+              <div className="flex items-center justify-between">
+                <span>● Your revised build</span>
+                <button
+                  onClick={downloadRevisedBuildCsv}
+                  title="Download CSV"
+                  className="flex items-center gap-1 px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-colors"
+                >
+                  <IconDownload size={14} />
+                  <span className="text-xs normal-case">CSV</span>
+                </button>
+              </div>
             </div>
             <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
               <div className="grid grid-cols-3 gap-x-6 gap-y-3">
